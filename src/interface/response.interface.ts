@@ -152,6 +152,39 @@ export interface EnterpriseTracking {
   notes: string;
 }
 
+export interface EnterpriseSnapshot {
+  enterpriseId: number;
+  name?: string;
+  address?: string;
+  phone?: string;
+}
+
+export interface ProformaItem {
+  proformaItemId?: number;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  total: number;
+}
+
+export interface ProformaResponse {
+  _id?: string;
+  proformaId?: number;
+  code: string;
+  status?: string;
+  enterprise: EnterpriseSnapshot;
+  items?: ProformaItem[];
+  subtotal?: number;
+  igv?: number;
+  total?: number;
+  issueDate?: string;
+  expirationDate?: string;
+  notes?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  __v?: number;
+}
+
 export interface EnterpriseResponse {
   enterpriseId: number;
   name: string;
@@ -167,6 +200,7 @@ export interface EnterpriseResponse {
   schedules: EnterpriseSchedule[];
   category: CrmCategoryResponse;
   trackings: EnterpriseTracking[];
+  proformas?: ProformaResponse[];
 }
 
 export interface PaginationMetadata {
