@@ -591,13 +591,6 @@ export default function ProformaPdfDocument({
               {proforma.notes ||
                 "Los precios indicados ya incluyen IGV (18%). Documento informativo comercial sujeto a la fecha de vencimiento estipulada."}
             </Text>
-
-            {/* Signature Block */}
-            <View style={styles.signatureBlock}>
-              <View style={styles.signatureLine} />
-              <Text style={styles.signatureName}>Zhevanka R</Text>
-              <Text style={styles.signatureTitle}>Director Comercial</Text>
-            </View>
           </View>
 
           <View style={styles.totalsBox}>
