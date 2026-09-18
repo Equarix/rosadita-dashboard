@@ -27,7 +27,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useFieldArray, useForm } from "react-hook-form";
-import { LuMessageSquare, LuPlus, LuTrash2 } from "react-icons/lu";
+import { LuGlobe, LuMessageSquare, LuPlus, LuTrash2 } from "react-icons/lu";
 
 interface UpdateCrmCategoryProps {
   onClose: () => void;
@@ -59,12 +59,24 @@ export default function UpdateCrmCategory({
       speaches: Array.isArray(category?.speaches)
         ? category.speaches.map((s) => ({ name: s.name, speach: s.speach }))
         : [],
+      excludes: Array.isArray(category?.excludes)
+        ? category.excludes.map((e) => ({ url: e.url }))
+        : [],
     },
   });
 
   const { fields, append, remove } = useFieldArray({
     control,
     name: "speaches",
+  });
+
+  const {
+    fields: excludeFields,
+    append: appendExclude,
+    remove: removeExclude,
+  } = useFieldArray({
+    control,
+    name: "excludes",
   });
 
   useEffect(() => {
@@ -75,6 +87,9 @@ export default function UpdateCrmCategory({
         status: category.status,
         speaches: Array.isArray(category.speaches)
           ? category.speaches.map((s) => ({ name: s.name, speach: s.speach }))
+          : [],
+        excludes: Array.isArray(category.excludes)
+          ? category.excludes.map((e) => ({ url: e.url }))
           : [],
       });
     }
@@ -252,6 +267,63 @@ export default function UpdateCrmCategory({
                             </div>
                           </CardBody>
                         </Card>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                {/* URLs Excluidas */}
+                <div className="flex flex-col gap-3 mt-2 pt-2 border-t border-default-100">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                      <LuGlobe className="size-4 text-primary" />
+                      <span>URLs Excluidas ({excludeFields.length})</span>
+                    </div>
+                    <Button
+                      size="sm"
+                      color="primary"
+                      variant="flat"
+                      startContent={<LuPlus className="size-4" />}
+                      onPress={() => appendExclude({ url: "" })}
+                    >
+                      Agregar URL
+                    </Button>
+                  </div>
+
+                  {errors.excludes?.root?.message && (
+                    <p className="text-xs text-danger font-medium">
+                      {errors.excludes.root.message}
+                    </p>
+                  )}
+
+                  <div className="flex flex-col gap-2">
+                    {excludeFields.length === 0 ? (
+                      <p className="text-xs text-foreground-400 italic text-center py-2">
+                        No hay URLs excluidas. Haz clic en "Agregar URL" para
+                        añadir una.
+                      </p>
+                    ) : (
+                      excludeFields.map((field, index) => (
+                        <div key={field.id} className="flex items-center gap-2">
+                          <Input
+                            placeholder="Ej. https://ejemplo.com/excluir"
+                            {...register(`excludes.${index}.url`)}
+                            errorMessage={
+                              errors.excludes?.[index]?.url?.message
+                            }
+                            isInvalid={!!errors.excludes?.[index]?.url}
+                            size="sm"
+                          />
+                          <Button
+                            isIconOnly
+                            color="danger"
+                            variant="light"
+                            size="sm"
+                            onPress={() => removeExclude(index)}
+                          >
+                            <LuTrash2 className="size-4" />
+                          </Button>
+                        </div>
                       ))
                     )}
                   </div>

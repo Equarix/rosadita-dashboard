@@ -129,12 +129,18 @@ export interface SpeachItem {
   speach: string;
 }
 
+export interface ExcludeUrlItem {
+  excludeUrlId?: number;
+  url: string;
+}
+
 export interface CrmCategoryResponse {
   categoryEnterpriseId: number;
   name: string;
   status: boolean;
   icon: string;
   speaches: SpeachItem[];
+  excludes?: ExcludeUrlItem[];
   createdAt: string;
 }
 
