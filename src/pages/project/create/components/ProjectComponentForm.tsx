@@ -24,6 +24,7 @@ import InputIcon from "@/components/shared/input/InputIcon";
 import InputImage from "@/components/shared/input/InputImage";
 import TiptapEditor from "@/components/shared/editor/TiptapEditor";
 import { AppleComponentFields } from "./AppleComponentFields";
+import { NextArticleFields } from "./NextArticleFields";
 
 interface ProjectComponentFormProps {
   index: number;
@@ -267,28 +268,7 @@ export const ProjectComponentForm = ({
   );
 
   const renderNextArticleFields = () => (
-    <div className="flex flex-col gap-3">
-      <Input
-        label="Título"
-        {...register(`components.${index}.nextArticleComponent.title`)}
-        errorMessage={getError("nextArticleComponent.title") as string}
-      />
-      <Input
-        label="Header"
-        {...register(`components.${index}.nextArticleComponent.header`)}
-        errorMessage={getError("nextArticleComponent.header") as string}
-      />
-      <Input
-        label="Texto Botón"
-        {...register(`components.${index}.nextArticleComponent.buttonText`)}
-        errorMessage={getError("nextArticleComponent.buttonText") as string}
-      />
-      <Input
-        label="URL Artículo/Proyecto"
-        {...register(`components.${index}.nextArticleComponent.articleUrl`)}
-        errorMessage={getError("nextArticleComponent.articleUrl") as string}
-      />
-    </div>
+    <NextArticleFields index={index} getError={getError} />
   );
 
   const renderDetailsFields = () => {
