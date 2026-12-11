@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import {
   Button,
   Card,
@@ -28,6 +27,411 @@ const TYPE_TO_PROP: Record<AppleComponentFieldsProps["type"], string> = {
   APPLE_SHOWCASE_DOCK: "appleShowcaseDockComponent",
   APPLE_PRICING: "applePricingComponent",
 };
+
+function AppleHeroFields({ basePath }: { basePath: string }) {
+  const { register, watch, setValue, control } = useFormContext();
+  const currentData = watch(basePath) || {};
+
+  const {
+    fields: metricFields,
+    append: appendMetric,
+    remove: removeMetric,
+  } = useFieldArray({
+    control,
+    name: `${basePath}.metrics`,
+  });
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Input
+        label="Badge superior (Opcional)"
+        placeholder="v1.0 • SUNAT V2 • Desktop + Cloud"
+        {...register(`${basePath}.badge`)}
+      />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <Input label="Título principal" {...register(`${basePath}.title`)} />
+        <Input
+          label="Texto destacado (gradiente)"
+          {...register(`${basePath}.highlight`)}
+        />
+      </div>
+      <Textarea label="Subtítulo" {...register(`${basePath}.subtitle`)} />
+      <Select
+        label="Variante Apple Design"
+        selectedKeys={[currentData.variant || "glass"]}
+        onSelectionChange={(keys) => {
+          const val = Array.from(keys)[0] as string;
+          if (val) setValue(`${basePath}.variant`, val);
+        }}
+      >
+        <SelectItem key="glass">Glass (Translúcido)</SelectItem>
+        <SelectItem key="minimal">Minimal</SelectItem>
+        <SelectItem key="dark">Dark (Oscuro)</SelectItem>
+      </Select>
+      <InputImage
+        label="Imagen de vista previa"
+        value={currentData.previewImage || ""}
+        onChange={(val) => setValue(`${basePath}.previewImage`, val)}
+      />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <Input
+          label="CTA Principal (Texto)"
+          {...register(`${basePath}.primaryCta.label`)}
+        />
+        <Input
+          label="CTA Principal (Link)"
+          {...register(`${basePath}.primaryCta.href`)}
+        />
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <Input
+          label="CTA Secundario (Texto)"
+          {...register(`${basePath}.secondaryCta.label`)}
+        />
+        <Input
+          label="CTA Secundario (Link)"
+          {...register(`${basePath}.secondaryCta.href`)}
+        />
+      </div>
+
+      <div className="flex items-center justify-between pt-2">
+        <span className="text-sm font-semibold">
+          Métricas destacadas ({metricFields.length})
+        </span>
+        <Button
+          size="sm"
+          color="primary"
+          variant="flat"
+          startContent={<LuPlus />}
+          onPress={() => appendMetric({ label: "Métrica", value: "100%" })}
+        >
+          Agregar Métrica
+        </Button>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        {metricFields.map((field, mIdx) => (
+          <div
+            key={field.id}
+            className="flex items-center gap-2 border border-default-200 rounded-xl p-3"
+          >
+            <Input
+              size="sm"
+              label="Etiqueta"
+              placeholder="Facturación SUNAT"
+              {...register(`${basePath}.metrics.${mIdx}.label`)}
+            />
+            <Input
+              size="sm"
+              label="Valor"
+              placeholder="V2 Directa"
+              {...register(`${basePath}.metrics.${mIdx}.value`)}
+            />
+            <Button
+              isIconOnly
+              size="sm"
+              color="danger"
+              variant="light"
+              onPress={() => removeMetric(mIdx)}
+            >
+              <LuTrash size={15} />
+            </Button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AppleBentoGridFields({ basePath }: { basePath: string }) {
+  const { register, watch, setValue, control } = useFormContext();
+  const currentData = watch(basePath) || {};
+
+  const {
+    fields: itemFields,
+    append: appendItem,
+    remove: removeItem,
+  } = useFieldArray({
+    control,
+    name: `${basePath}.items`,
+  });
+
+  const handleAddItem = () => {
+    appendItem({
+      id: `bento-${Date.now()}`,
+      badge: "Módulo",
+      title: "Nuevo Módulo",
+      description: "",
+      icon: "pos",
+      span: 1,
+      tone: "glass",
+      previewImage: "",
+      highlights: [],
+    });
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Input
+        label="Eyebrow (Etiqueta superior)"
+        {...register(`${basePath}.eyebrow`)}
+      />
+      <Input label="Título de sección" {...register(`${basePath}.title`)} />
+      <Textarea label="Subtítulo" {...register(`${basePath}.subtitle`)} />
+      <Select
+        label="Variante"
+        selectedKeys={[currentData.variant || "bento"]}
+        onSelectionChange={(keys) => {
+          const val = Array.from(keys)[0] as string;
+          if (val) setValue(`${basePath}.variant`, val);
+        }}
+      >
+        <SelectItem key="bento">Bento Grid</SelectItem>
+        <SelectItem key="compact">Compacto</SelectItem>
+      </Select>
+
+      <div className="flex items-center justify-between pt-2">
+        <span className="text-sm font-semibold">
+          Tarjetas Bento ({itemFields.length})
+        </span>
+        <Button
+          size="sm"
+          color="primary"
+          variant="flat"
+          startContent={<LuPlus />}
+          onPress={handleAddItem}
+        >
+          Agregar Tarjeta
+        </Button>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        {itemFields.map((field, iIdx) => {
+          const itemPath = `${basePath}.items.${iIdx}`;
+          const itemVal = watch(itemPath) || {};
+          const highlightsStr = Array.isArray(itemVal.highlights)
+            ? itemVal.highlights.join(", ")
+            : "";
+
+          return (
+            <Card key={field.id} className="border border-default-200 shadow-none">
+              <CardBody className="flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase text-default-500">
+                    Tarjeta #{iIdx + 1} — {itemVal.title || "Sin título"}
+                  </span>
+                  <Button
+                    isIconOnly
+                    size="sm"
+                    color="danger"
+                    variant="light"
+                    onPress={() => removeItem(iIdx)}
+                  >
+                    <LuTrash size={15} />
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <Input label="Badge" {...register(`${itemPath}.badge`)} />
+                  <Input label="Título" {...register(`${itemPath}.title`)} />
+                </div>
+
+                <Textarea
+                  label="Descripción"
+                  minRows={2}
+                  {...register(`${itemPath}.description`)}
+                />
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <Select
+                    label="Ícono"
+                    selectedKeys={[itemVal.icon || "pos"]}
+                    onSelectionChange={(keys) => {
+                      const val = Array.from(keys)[0] as string;
+                      if (val) setValue(`${itemPath}.icon`, val);
+                    }}
+                  >
+                    <SelectItem key="pos">POS / Ventas</SelectItem>
+                    <SelectItem key="sunat">SUNAT / Facturación</SelectItem>
+                    <SelectItem key="almacen">Almacén / Stock</SelectItem>
+                    <SelectItem key="compras">Compras</SelectItem>
+                    <SelectItem key="reportes">Reportes / Dashboard</SelectItem>
+                    <SelectItem key="desktop">Desktop / Tauri</SelectItem>
+                    <SelectItem key="seguridad">Seguridad / RBAC</SelectItem>
+                  </Select>
+
+                  <Select
+                    label="Ancho (Columnas)"
+                    selectedKeys={[String(itemVal.span || 1)]}
+                    onSelectionChange={(keys) => {
+                      const val = Array.from(keys)[0] as string;
+                      if (val) setValue(`${itemPath}.span`, Number(val));
+                    }}
+                  >
+                    <SelectItem key="1">1 Columna</SelectItem>
+                    <SelectItem key="2">2 Columnas (Destacada)</SelectItem>
+                  </Select>
+
+                  <Select
+                    label="Tono visual"
+                    selectedKeys={[itemVal.tone || "glass"]}
+                    onSelectionChange={(keys) => {
+                      const val = Array.from(keys)[0] as string;
+                      if (val) setValue(`${itemPath}.tone`, val);
+                    }}
+                  >
+                    <SelectItem key="glass">Glass (Claro)</SelectItem>
+                    <SelectItem key="blue">Azul (Acento)</SelectItem>
+                    <SelectItem key="dark">Dark (Oscuro)</SelectItem>
+                  </Select>
+                </div>
+
+                <InputImage
+                  label="Imagen de detalle (Opcional)"
+                  value={itemVal.previewImage || ""}
+                  onChange={(val) => setValue(`${itemPath}.previewImage`, val)}
+                />
+
+                <Input
+                  label="Puntos clave (separados por coma)"
+                  placeholder="Impresión silenciosa, Arqueo diario"
+                  value={highlightsStr}
+                  onValueChange={(val) =>
+                    setValue(
+                      `${itemPath}.highlights`,
+                      val
+                        .split(",")
+                        .map((s) => s.trim())
+                        .filter(Boolean),
+                      { shouldDirty: true },
+                    )
+                  }
+                />
+              </CardBody>
+            </Card>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function AppleShowcaseDockFields({ basePath }: { basePath: string }) {
+  const { register, watch, setValue, control } = useFormContext();
+  const currentData = watch(basePath) || {};
+
+  const {
+    fields: screenFields,
+    append: appendScreen,
+    remove: removeScreen,
+  } = useFieldArray({
+    control,
+    name: `${basePath}.items`,
+  });
+
+  const handleAddScreen = () => {
+    appendScreen({
+      id: `screen-${Date.now()}`,
+      label: "Nueva Vista",
+      badge: "Módulo",
+      title: "Título de la pantalla",
+      description: "",
+      imageUrl: "",
+    });
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Input
+        label="Eyebrow (Etiqueta superior)"
+        {...register(`${basePath}.eyebrow`)}
+      />
+      <Input label="Título de sección" {...register(`${basePath}.title`)} />
+      <Textarea label="Subtítulo" {...register(`${basePath}.subtitle`)} />
+      <Select
+        label="Variante"
+        selectedKeys={[currentData.variant || "light"]}
+        onSelectionChange={(keys) => {
+          const val = Array.from(keys)[0] as string;
+          if (val) setValue(`${basePath}.variant`, val);
+        }}
+      >
+        <SelectItem key="light">Light Glass</SelectItem>
+        <SelectItem key="dark">Dark Glass</SelectItem>
+      </Select>
+
+      <div className="flex items-center justify-between pt-2">
+        <span className="text-sm font-semibold">
+          Pantallas del Dock ({screenFields.length})
+        </span>
+        <Button
+          size="sm"
+          color="primary"
+          variant="flat"
+          startContent={<LuPlus />}
+          onPress={handleAddScreen}
+        >
+          Agregar Pantalla
+        </Button>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        {screenFields.map((field, sIdx) => {
+          const itemPath = `${basePath}.items.${sIdx}`;
+          const itemVal = watch(itemPath) || {};
+
+          return (
+            <Card key={field.id} className="border border-default-200 shadow-none">
+              <CardBody className="flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase text-default-500">
+                    Pantalla #{sIdx + 1} — {itemVal.label || "Sin nombre"}
+                  </span>
+                  <Button
+                    isIconOnly
+                    size="sm"
+                    color="danger"
+                    variant="light"
+                    onPress={() => removeScreen(sIdx)}
+                  >
+                    <LuTrash size={15} />
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <Input
+                    label="Nombre en el Dock"
+                    placeholder="Dashboard"
+                    {...register(`${itemPath}.label`)}
+                  />
+                  <Input
+                    label="Badge"
+                    placeholder="Tiempo Real"
+                    {...register(`${itemPath}.badge`)}
+                  />
+                </div>
+
+                <Input label="Título" {...register(`${itemPath}.title`)} />
+
+                <Textarea
+                  label="Descripción"
+                  minRows={2}
+                  {...register(`${itemPath}.description`)}
+                />
+
+                <InputImage
+                  label="Captura de pantalla"
+                  value={itemVal.imageUrl || ""}
+                  onChange={(val) => setValue(`${itemPath}.imageUrl`, val)}
+                />
+              </CardBody>
+            </Card>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 function ApplePricingFields({ basePath }: { basePath: string }) {
   const { register, watch, setValue, control } = useFormContext();
@@ -63,7 +467,10 @@ function ApplePricingFields({ basePath }: { basePath: string }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Input label="Eyebrow (Etiqueta superior)" {...register(`${basePath}.eyebrow`)} />
+      <Input
+        label="Eyebrow (Etiqueta superior)"
+        {...register(`${basePath}.eyebrow`)}
+      />
       <Input label="Título de sección" {...register(`${basePath}.title`)} />
       <Textarea label="Subtítulo" {...register(`${basePath}.subtitle`)} />
 
@@ -80,7 +487,9 @@ function ApplePricingFields({ basePath }: { basePath: string }) {
       </Select>
 
       <div className="flex items-center justify-between pt-2">
-        <span className="text-sm font-semibold">Tiers / Planes ({tierFields.length})</span>
+        <span className="text-sm font-semibold">
+          Tiers / Planes ({tierFields.length})
+        </span>
         <Button
           size="sm"
           color="primary"
@@ -122,7 +531,10 @@ function ApplePricingFields({ basePath }: { basePath: string }) {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <Input label="Nombre del Plan" {...register(`${tierPath}.name`)} />
+                  <Input
+                    label="Nombre del Plan"
+                    {...register(`${tierPath}.name`)}
+                  />
                   <Input
                     label="Badge (Opcional)"
                     placeholder="Más Popular"
@@ -130,17 +542,34 @@ function ApplePricingFields({ basePath }: { basePath: string }) {
                   />
                 </div>
 
-                <Input label="Descripción corta (Tagline)" {...register(`${tierPath}.tagline`)} />
+                <Input
+                  label="Descripción corta (Tagline)"
+                  {...register(`${tierPath}.tagline`)}
+                />
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                  <Input label="Moneda" placeholder="S/" {...register(`${tierPath}.currency`)} />
-                  <Input label="Precio Cloud" placeholder="189" {...register(`${tierPath}.monthlyPrice`)} />
-                  <Input label="Precio Local" placeholder="1,490" {...register(`${tierPath}.localPrice`)} />
+                  <Input
+                    label="Moneda"
+                    placeholder="S/"
+                    {...register(`${tierPath}.currency`)}
+                  />
+                  <Input
+                    label="Precio Cloud"
+                    placeholder="189"
+                    {...register(`${tierPath}.monthlyPrice`)}
+                  />
+                  <Input
+                    label="Precio Local"
+                    placeholder="1,490"
+                    {...register(`${tierPath}.localPrice`)}
+                  />
                   <div className="flex items-center px-2">
                     <Switch
                       size="sm"
                       isSelected={Boolean(tierVal.highlighted)}
-                      onValueChange={(val) => setValue(`${tierPath}.highlighted`, val)}
+                      onValueChange={(val) =>
+                        setValue(`${tierPath}.highlighted`, val)
+                      }
                     >
                       Destacado
                     </Switch>
@@ -148,8 +577,16 @@ function ApplePricingFields({ basePath }: { basePath: string }) {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <Input label="Periodo Cloud" placeholder="/ mes" {...register(`${tierPath}.periodLabel`)} />
-                  <Input label="Periodo Local" placeholder="/ año" {...register(`${tierPath}.localPeriodLabel`)} />
+                  <Input
+                    label="Periodo Cloud"
+                    placeholder="/ mes"
+                    {...register(`${tierPath}.periodLabel`)}
+                  />
+                  <Input
+                    label="Periodo Local"
+                    placeholder="/ año"
+                    {...register(`${tierPath}.localPeriodLabel`)}
+                  />
                 </div>
 
                 <Input
@@ -185,8 +622,14 @@ function ApplePricingFields({ basePath }: { basePath: string }) {
                 />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <Input label="Texto del Botón" {...register(`${tierPath}.ctaLabel`)} />
-                  <Input label="URL del Botón" {...register(`${tierPath}.ctaHref`)} />
+                  <Input
+                    label="Texto del Botón"
+                    {...register(`${tierPath}.ctaLabel`)}
+                  />
+                  <Input
+                    label="URL del Botón"
+                    {...register(`${tierPath}.ctaHref`)}
+                  />
                 </div>
               </CardBody>
             </Card>
@@ -227,140 +670,17 @@ function ApplePricingFields({ basePath }: { basePath: string }) {
 }
 
 export function AppleComponentFields({ index, type }: AppleComponentFieldsProps) {
-  const { register, watch, setValue } = useFormContext();
   const propKey = TYPE_TO_PROP[type];
   const basePath = `components.${index}.${propKey}`;
-  const currentData = watch(basePath) || {};
-
-  const [jsonText, setJsonText] = useState("");
-  const [jsonError, setJsonError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (type === "APPLE_BENTO_GRID" || type === "APPLE_SHOWCASE_DOCK") {
-      const val = currentData?.items ?? [];
-      setJsonText(JSON.stringify(val, null, 2));
-    }
-  }, [index, type]);
-
-  const handleJsonChange = (raw: string) => {
-    setJsonText(raw);
-    try {
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) {
-        setJsonError('El campo "items" debe ser un arreglo JSON.');
-        return;
-      }
-      setJsonError(null);
-      setValue(`${basePath}.items`, parsed, { shouldDirty: true });
-    } catch {
-      setJsonError("JSON inválido. Revisa comas o llaves.");
-    }
-  };
 
   if (type === "APPLE_HERO") {
-    return (
-      <div className="flex flex-col gap-4">
-        <Input
-          label="Badge superior (Opcional)"
-          placeholder="v1.0 • SUNAT V2 • Desktop + Cloud"
-          {...register(`${basePath}.badge`)}
-        />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <Input label="Título principal" {...register(`${basePath}.title`)} />
-          <Input
-            label="Texto destacado (gradiente)"
-            {...register(`${basePath}.highlight`)}
-          />
-        </div>
-        <Textarea label="Subtítulo" {...register(`${basePath}.subtitle`)} />
-        <Select
-          label="Variante Apple Design"
-          selectedKeys={[currentData.variant || "glass"]}
-          onSelectionChange={(keys) => {
-            const val = Array.from(keys)[0] as string;
-            if (val) setValue(`${basePath}.variant`, val);
-          }}
-        >
-          <SelectItem key="glass">Glass (Translúcido)</SelectItem>
-          <SelectItem key="minimal">Minimal</SelectItem>
-          <SelectItem key="dark">Dark (Oscuro)</SelectItem>
-        </Select>
-        <InputImage
-          label="Imagen de vista previa"
-          value={currentData.previewImage || ""}
-          onChange={(val) => setValue(`${basePath}.previewImage`, val)}
-        />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <Input
-            label="CTA Principal (Texto)"
-            {...register(`${basePath}.primaryCta.label`)}
-          />
-          <Input
-            label="CTA Principal (Link)"
-            {...register(`${basePath}.primaryCta.href`)}
-          />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <Input
-            label="CTA Secundario (Texto)"
-            {...register(`${basePath}.secondaryCta.label`)}
-          />
-          <Input
-            label="CTA Secundario (Link)"
-            {...register(`${basePath}.secondaryCta.href`)}
-          />
-        </div>
-      </div>
-    );
+    return <AppleHeroFields basePath={basePath} />;
   }
-
-  if (type === "APPLE_PRICING") {
-    return <ApplePricingFields basePath={basePath} />;
+  if (type === "APPLE_BENTO_GRID") {
+    return <AppleBentoGridFields basePath={basePath} />;
   }
-
-  return (
-    <div className="flex flex-col gap-4">
-      <Input
-        label="Eyebrow (Etiqueta superior)"
-        {...register(`${basePath}.eyebrow`)}
-      />
-      <Input label="Título de sección" {...register(`${basePath}.title`)} />
-      <Textarea label="Subtítulo" {...register(`${basePath}.subtitle`)} />
-      <Select
-        label="Variante"
-        selectedKeys={[
-          currentData.variant ||
-            (type === "APPLE_BENTO_GRID" ? "bento" : "light"),
-        ]}
-        onSelectionChange={(keys) => {
-          const val = Array.from(keys)[0] as string;
-          if (val) setValue(`${basePath}.variant`, val);
-        }}
-      >
-        {type === "APPLE_BENTO_GRID" ? (
-          <>
-            <SelectItem key="bento">Bento Grid</SelectItem>
-            <SelectItem key="compact">Compacto</SelectItem>
-          </>
-        ) : (
-          <>
-            <SelectItem key="light">Light Glass</SelectItem>
-            <SelectItem key="dark">Dark Glass</SelectItem>
-          </>
-        )}
-      </Select>
-
-      <Textarea
-        label='Configuración JSON de "items"'
-        description="Edita los módulos o pantallas en formato JSON."
-        minRows={8}
-        maxRows={18}
-        value={jsonText}
-        onValueChange={handleJsonChange}
-        isInvalid={!!jsonError}
-        errorMessage={jsonError}
-        classNames={{ input: "font-mono text-xs" }}
-      />
-    </div>
-  );
+  if (type === "APPLE_SHOWCASE_DOCK") {
+    return <AppleShowcaseDockFields basePath={basePath} />;
+  }
+  return <ApplePricingFields basePath={basePath} />;
 }
