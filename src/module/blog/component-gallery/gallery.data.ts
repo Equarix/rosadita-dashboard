@@ -272,4 +272,111 @@ export const COMPONENT_DEFINITIONS: ComponentDefinition[] = [
       },
     },
   },
+  {
+    type: "APPLE_HERO",
+    label: "Apple Hero (Glass)",
+    description:
+      "Hero estilo Apple Design con superficie translúcida, tipografía óptica y ventana de producto.",
+    category: "Layout",
+    image: HeroImage,
+    defaultValues: {
+      appleHeroComponent: {
+        badge: "v1.0 • Apple Design",
+        title: "Título principal",
+        highlight: "destacado",
+        subtitle: "Descripción breve y directa del producto o solución.",
+        variant: "glass",
+        previewImage: "",
+        primaryCta: { label: "Solicitar Demo", href: "/contacto", isExternal: false },
+        secondaryCta: { label: "Ver Planes", href: "#planes", isExternal: false },
+        metrics: [],
+      },
+    },
+  },
+  {
+    type: "APPLE_BENTO_GRID",
+    label: "Apple Bento Grid",
+    description:
+      "Cuadrícula Bento interactiva con tarjetas translúcidas y modal de detalle.",
+    category: "Content",
+    image: StatComponent,
+    defaultValues: {
+      appleBentoGridComponent: {
+        eyebrow: "Módulos",
+        title: "Arquitectura Modular",
+        subtitle: "Haz clic en cualquier tarjeta para ver su detalle.",
+        variant: "bento",
+        items: [
+          {
+            id: "item-1",
+            badge: "Core",
+            title: "Módulo Principal",
+            description: "Descripción del módulo.",
+            icon: "pos",
+            span: 2,
+            tone: "glass",
+            highlights: ["Tiempo real", "Impresión silenciosa"],
+          },
+        ],
+      },
+    },
+  },
+  {
+    type: "APPLE_SHOWCASE_DOCK",
+    label: "Apple Showcase Dock",
+    description:
+      "Galería de pantallas con selector Dock translúcido animado con springs.",
+    category: "Media",
+    image: CarrouselComponent,
+    defaultValues: {
+      appleShowcaseDockComponent: {
+        eyebrow: "Interfaz",
+        title: "Explora cada pantalla",
+        subtitle: "Navega por las vistas desde el dock interactivo.",
+        variant: "light",
+        items: [
+          {
+            id: "screen-1",
+            label: "Dashboard",
+            badge: "Tiempo Real",
+            title: "Panel Principal",
+            description: "Métricas clave en tiempo real.",
+            imageUrl: "",
+          },
+        ],
+      },
+    },
+  },
+  {
+    type: "APPLE_PRICING",
+    label: "Apple Pricing (Tiers)",
+    description:
+      "Tarjetas de planes con selector Cloud / Local y banner de add-ons.",
+    category: "Content",
+    image: DetailsComponent,
+    defaultValues: {
+      applePricingComponent: {
+        eyebrow: "Planes y Tiers",
+        title: "Elige cómo desplegar",
+        subtitle: "Modo Cloud mensual o Local On-Premise.",
+        variant: "cloud_local",
+        tiers: [
+          {
+            id: "basic",
+            name: "Básico",
+            tagline: "Para negocios de un solo local.",
+            monthlyPrice: "89",
+            localPrice: "990",
+            currency: "S/",
+            periodLabel: "/ mes",
+            localPeriodLabel: "/ año",
+            limits: ["1 empresa", "1 sucursal"],
+            features: ["POS rápido", "Facturación SUNAT"],
+            ctaLabel: "Empezar",
+            ctaHref: "/contacto",
+          },
+        ],
+      },
+    },
+  },
 ];

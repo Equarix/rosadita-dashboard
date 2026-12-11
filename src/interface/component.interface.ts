@@ -12,6 +12,10 @@ export interface Component {
   testimonialsComponent?: TestimonialsComponent;
   carrouselComponent?: CarrouselComponent;
   tableComponent?: TableComponent;
+  appleHeroComponent?: Record<string, unknown>;
+  appleBentoGridComponent?: Record<string, unknown>;
+  appleShowcaseDockComponent?: Record<string, unknown>;
+  applePricingComponent?: Record<string, unknown>;
 }
 
 export interface HeroComponent {
@@ -129,6 +133,10 @@ export type ComponentType =
   | "TESTIMONIALS"
   | "CARROUSEL"
   | "TABLE"
+  | "APPLE_HERO"
+  | "APPLE_BENTO_GRID"
+  | "APPLE_SHOWCASE_DOCK"
+  | "APPLE_PRICING"
   | "UNKNOWN";
 
 export type LanguageType =

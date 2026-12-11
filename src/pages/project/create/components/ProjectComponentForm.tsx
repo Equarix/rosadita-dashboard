@@ -23,6 +23,7 @@ import { listColor } from "@/utils/listColor";
 import InputIcon from "@/components/shared/input/InputIcon";
 import InputImage from "@/components/shared/input/InputImage";
 import TiptapEditor from "@/components/shared/editor/TiptapEditor";
+import { AppleComponentFields } from "./AppleComponentFields";
 
 interface ProjectComponentFormProps {
   index: number;
@@ -60,6 +61,10 @@ export const ProjectComponentForm = ({
     TESTIMONIALS: "Testimonios",
     CARROUSEL: "Carrusel",
     TABLE: "Tabla",
+    APPLE_HERO: "Apple Hero (Glass)",
+    APPLE_BENTO_GRID: "Apple Bento Grid",
+    APPLE_SHOWCASE_DOCK: "Apple Showcase Dock",
+    APPLE_PRICING: "Apple Pricing (Tiers)",
     UNKNOWN: "Desconocido",
   };
 
@@ -711,6 +716,7 @@ export const ProjectComponentForm = ({
         >
           <SelectItem key="type_one">Tipo 1 (Estándar)</SelectItem>
           <SelectItem key="type_two">Tipo 2 (Transparente en la parte superior)</SelectItem>
+          <SelectItem key="apple_glass">Apple Glass (Translúcido)</SelectItem>
         </Select>
 
         <Switch
@@ -1283,6 +1289,12 @@ export const ProjectComponentForm = ({
                 {type === "TESTIMONIALS" && renderTestimonialsFields()}
                 {type === "CARROUSEL" && renderCarrouselFields()}
                 {type === "TABLE" && renderTableFields()}
+                {(type === "APPLE_HERO" ||
+                  type === "APPLE_BENTO_GRID" ||
+                  type === "APPLE_SHOWCASE_DOCK" ||
+                  type === "APPLE_PRICING") && (
+                  <AppleComponentFields index={index} type={type} />
+                )}
               </div>
             </Tab>
             <Tab key="settings" title="Ajustes">

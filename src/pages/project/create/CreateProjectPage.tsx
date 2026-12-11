@@ -49,12 +49,18 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { SortableProjectComponentForm } from "./components/SortableProjectComponentForm";
+import { McpPromptModal } from "./components/McpPromptModal";
 import { cn } from "@/utils/cn";
 
 export default function CreateProjectPage() {
   const { token } = useAuth();
   const navigate = useNavigate();
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const {
+    isOpen: isMcpOpen,
+    onOpen: onMcpOpen,
+    onOpenChange: onMcpOpenChange,
+  } = useDisclosure();
   const {
     isOpen: isImgGalleryOpen,
     onOpen: onImgGalleryOpen,
@@ -363,10 +369,23 @@ export default function CreateProjectPage() {
           <div className="border-t border-default-200 pt-4 mt-2">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-semibold">Componentes</h2>
-              <Button variant="solid" color="primary" onPress={onOpen}>
-                Agregar Componente
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button variant="flat" color="secondary" onPress={onMcpOpen}>
+                  Generar con Prompt (MCP)
+                </Button>
+                <Button variant="solid" color="primary" onPress={onOpen}>
+                  Agregar Componente
+                </Button>
+              </div>
             </div>
+
+            <McpPromptModal
+              isOpen={isMcpOpen}
+              onClose={onMcpOpenChange}
+              projectName={watch("projectName") || ""}
+              description={watch("description") || ""}
+              onGenerated={(generated) => setValue("components", generated)}
+            />
 
             <ComponentGalleryModal
               isOpen={isOpen}

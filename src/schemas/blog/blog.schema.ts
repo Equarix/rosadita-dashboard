@@ -25,6 +25,10 @@ export const ComponentTypeEnum = z.enum([
   "TESTIMONIALS",
   "CARROUSEL",
   "TABLE",
+  "APPLE_HERO",
+  "APPLE_BENTO_GRID",
+  "APPLE_SHOWCASE_DOCK",
+  "APPLE_PRICING",
   "UNKNOWN",
 ]);
 
@@ -75,7 +79,7 @@ export const LanguageTypeEnum = z.enum([
   "SQL",
 ]);
 
-export const TypeHeaderEnum = z.enum(["type_one", "type_two"]);
+export const TypeHeaderEnum = z.enum(["type_one", "type_two", "apple_glass"]);
 
 // Sub-component Schemas
 const SpanSchema = z.object({
@@ -246,6 +250,10 @@ const BaseComponentSchema = z.object({
   testimonialsComponent: TestimonialsComponentSchema.optional(),
   carrouselComponent: CarrouselComponentSchema.optional(),
   tableComponent: TableComponentSchema.optional(),
+  appleHeroComponent: z.record(z.string(), z.any()).optional(),
+  appleBentoGridComponent: z.record(z.string(), z.any()).optional(),
+  appleShowcaseDockComponent: z.record(z.string(), z.any()).optional(),
+  applePricingComponent: z.record(z.string(), z.any()).optional(),
 });
 
 const typeToKeyMap: Record<string, string> = {
@@ -264,6 +272,10 @@ const typeToKeyMap: Record<string, string> = {
   TESTIMONIALS: "testimonialsComponent",
   CARROUSEL: "carrouselComponent",
   TABLE: "tableComponent",
+  APPLE_HERO: "appleHeroComponent",
+  APPLE_BENTO_GRID: "appleBentoGridComponent",
+  APPLE_SHOWCASE_DOCK: "appleShowcaseDockComponent",
+  APPLE_PRICING: "applePricingComponent",
 };
 
 export const ComponentSchema = z.preprocess((val: any) => {
